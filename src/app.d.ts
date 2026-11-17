@@ -67,7 +67,7 @@ declare global {
 		text: string;
 	};
 
-	type SongLyric = {
+	type SongLyricResponse = {
 		base: string;
 		lyrics: string;
 	};
