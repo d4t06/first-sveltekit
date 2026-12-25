@@ -1,13 +1,16 @@
 <script lang="ts">
+    import { browserInteract } from "../_hooks/browser-interact.svelte";
 	import Lyric from "./lyric.svelte";
 	import ShowActive from "./show-active.svelte";
 	import SideScroll from "./side-scroll.svelte";
 	import SongItem from "./song-item.svelte";
 
-	let { songs } : {songs: Song[]} = $props();
+	let { songs }: { songs: Song[] } = $props();
 
 	let index = $state<number>();
 	let init = $state(false);
+
+	let audioRef = $state<HTMLAudioElement>();
 
 	let currentSong = $derived(
 		index != undefined ? (songs || [])[index] : undefined,
@@ -16,6 +19,13 @@
 	const setSong = (v: number) => {
 		index = v;
 	};
+
+	browserInteract({
+		get audioRef() {return audioRef},
+		get currentSong() {return currentSong},
+		get index() {return index},
+		set index(v) { index = v; }
+	})
 
 	$effect(() => {
 		index = +(localStorage.getItem("index") || "") || 0;
@@ -28,6 +38,7 @@
 </svelte:head>
 
 <audio
+	bind:this={audioRef}
 	class="sticky top-1"
 	onloadedmetadata={(event) => {
 		if (!init) {
@@ -49,7 +60,7 @@
 			{song}
 		/>
 	{/each}
-</div>      
+</div>
 
 <SideScroll />
 
